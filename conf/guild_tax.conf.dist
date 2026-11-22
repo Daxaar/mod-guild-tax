@@ -1,0 +1,6 @@
+[worldserver]
+GuildTax.Enable = 0
+# Comma-separated guild ID:whole percentage pairs. Unlisted guilds are exempt.
+GuildTax.Rates = ""
+# Minimum copper for a tax notification. Zero disables notifications.
+GuildTax.NotifyMinCopper = 100
