@@ -1,8 +1,8 @@
 diff --git a/src/server/game/Guilds/Guild.cpp b/src/server/game/Guilds/Guild.cpp
-index aca93755d..81a6ded30 100644
+index fc1792248..33b0da099 100644
 --- a/src/server/game/Guilds/Guild.cpp
 +++ b/src/server/game/Guilds/Guild.cpp
-@@ -1707,27 +1707,41 @@ void Guild::HandleRemoveRank(WorldSession* session, uint8 rankId)
+@@ -1713,27 +1713,41 @@ void Guild::HandleRemoveRank(WorldSession* session, uint8 rankId)
      _BroadcastEvent(GE_RANK_DELETED, ObjectGuid::Empty, std::to_string(m_ranks.size()));
  }
  
@@ -70,10 +70,10 @@ index 2e32e224a..64b045589 100644
      void HandleMemberLogout(WorldSession* session);
      void HandleDisband(WorldSession* session);
 diff --git a/src/server/game/Handlers/LootHandler.cpp b/src/server/game/Handlers/LootHandler.cpp
-index 2289f8b43..5faf1733f 100644
+index 3b8642e7e..6d2ed6755 100644
 --- a/src/server/game/Handlers/LootHandler.cpp
 +++ b/src/server/game/Handlers/LootHandler.cpp
-@@ -132,6 +132,7 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
+@@ -140,6 +140,7 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
  
      Loot* loot = nullptr;
      bool shareMoney = true;
@@ -81,7 +81,7 @@ index 2289f8b43..5faf1733f 100644
  
      switch (guid.GetHigh())
      {
-@@ -143,6 +144,8 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
+@@ -151,6 +152,8 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
                  if (go && ((go->GetOwnerGUID() == player->GetGUID() || go->IsWithinDistInMap(player))))
                  {
                      loot = &go->loot;
@@ -90,7 +90,7 @@ index 2289f8b43..5faf1733f 100644
                  }
  
                  break;
-@@ -178,6 +181,8 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
+@@ -186,6 +189,8 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
                      loot = &creature->loot;
                      if (creature->IsAlive())
                          shareMoney = false;
@@ -99,7 +99,7 @@ index 2289f8b43..5faf1733f 100644
                  }
                  else
                      player->SendLootError(guid, lootAllowed ? LOOT_ERROR_TOO_FAR : LOOT_ERROR_DIDNT_KILL);
-@@ -200,6 +205,20 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
+@@ -208,6 +213,20 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
  
          sScriptMgr->OnPlayerBeforeLootMoney(player, loot);
          loot->NotifyMoneyRemoved();
@@ -120,7 +120,7 @@ index 2289f8b43..5faf1733f 100644
          if (shareMoney && player->GetGroup())      //item, pickpocket and players can be looted only single player
          {
              Group* group = player->GetGroup();
-@@ -233,7 +252,7 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
+@@ -241,7 +260,7 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
                          continue;
                  }
  
@@ -129,7 +129,7 @@ index 2289f8b43..5faf1733f 100644
                  (*i)->UpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_LOOT_MONEY, finalGold);
  
                  WorldPacket data(SMSG_LOOT_MONEY_NOTIFY, 4 + 1);
-@@ -260,7 +279,7 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
+@@ -268,7 +287,7 @@ void WorldSession::HandleLootMoneyOpcode(WorldPacket& /*recvData*/)
  
              if (award)
              {
@@ -139,7 +139,7 @@ index 2289f8b43..5faf1733f 100644
  
                  WorldPacket data(SMSG_LOOT_MONEY_NOTIFY, 4 + 1);
 diff --git a/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp b/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp
-index b9b602257..17a2b6e7d 100644
+index a904b788c..ee6212768 100644
 --- a/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp
 +++ b/src/server/game/Scripting/ScriptDefines/PlayerScript.cpp
 @@ -132,6 +132,12 @@ void ScriptMgr::OnPlayerMoneyChanged(Player* player, int32& amount)
@@ -156,18 +156,18 @@ index b9b602257..17a2b6e7d 100644
  {
      CALL_ENABLED_HOOKS(PlayerScript, PLAYERHOOK_ON_BEFORE_LOOT_MONEY, script->OnPlayerBeforeLootMoney(player, loot));
 diff --git a/src/server/game/Scripting/ScriptDefines/PlayerScript.h b/src/server/game/Scripting/ScriptDefines/PlayerScript.h
-index be1969b8d..95b00f626 100644
+index 689aa0c0a..aab00ffc7 100644
 --- a/src/server/game/Scripting/ScriptDefines/PlayerScript.h
 +++ b/src/server/game/Scripting/ScriptDefines/PlayerScript.h
-@@ -236,6 +236,7 @@ enum PlayerHook
-     PLAYERHOOK_ON_BEFORE_RECEIVE_SPELL_LIST_FROM_TRAINER,
+@@ -237,6 +237,7 @@ enum PlayerHook
      PLAYERHOOK_ON_GET_TRAINER_SPELL_STATE,
      PLAYERHOOK_ON_AFTER_TRAIN_SPELL,
+     PLAYERHOOK_ON_GET_QUEST_MIN_LEVEL,
 +    PLAYERHOOK_ON_COIN_LOOT_AWARDED,
      PLAYERHOOK_END
  };
  
-@@ -306,6 +307,8 @@ public:
+@@ -307,6 +308,8 @@ public:
      virtual void OnPlayerMoneyChanged(Player* /*player*/, int32& /*amount*/) { }
  
      // Called before looted money is added to a player
@@ -177,7 +177,7 @@ index be1969b8d..95b00f626 100644
  
      // Called before loot is sent to a player
 diff --git a/src/server/game/Scripting/ScriptMgr.h b/src/server/game/Scripting/ScriptMgr.h
-index eb04c145f..4eb9a43d1 100644
+index 22970c2d8..ff1541f53 100644
 --- a/src/server/game/Scripting/ScriptMgr.h
 +++ b/src/server/game/Scripting/ScriptMgr.h
 @@ -317,6 +317,7 @@ public: /* PlayerScript */

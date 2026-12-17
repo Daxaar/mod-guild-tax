@@ -12,6 +12,13 @@ Disable GuildTax.Enable to restore untaxed looting. A binary rollback requires t
 
 ## Core compatibility
 
-The included patch was built against the Playerbots AzerothCore fork at `be923cbc45c3`. It adds a per-recipient coin award hook and an optional audit path for guild-bank deposits. From the core checkout, review and apply it with `git apply --check` followed by `git apply`. Place this repository under `modules/mod-guild-tax` before building the worldserver. Recheck the patch and test normal deposits, split loot, and disabled behavior when updating core.
+Choose the patch for your [Playerbot core](https://github.com/mod-playerbots/azerothcore-wotlk) revision. Apply only one. Both provide a per-recipient coin award hook and an optional audit path for guild-bank deposits.
+
+| Core revision | Patch |
+| --- | --- |
+| `020e207d73eb` | [Current patch](patches/azerothcore-loot-audit.patch) |
+| `be923cbc45c3` | [Previous patch](patches/azerothcore-loot-audit-be923cbc45c3.patch) |
+
+From the core checkout, review the selected file, run `git apply --check <patch-path>`, then `git apply <patch-path>`. Place this repository under `modules/mod-guild-tax` before building the worldserver. Recheck the patch and test normal deposits, split loot, and disabled behavior when updating core.
 
 [Journey Hub](https://github.com/Daxaar/acore-journey-hub) provides a read-only leaderboard and an optional authenticated rate editor.
